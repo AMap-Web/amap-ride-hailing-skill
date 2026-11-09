@@ -30,12 +30,12 @@ Key 即用户身份与支付主体：只使用用户本人的 Key，他人提供
 
 ## 可用工具
 
-| 工具             | 用途                                           | 必填参数 |
+| 工具 | 用途 | 必填参数 |
 |------------------|------------------------------------------------|----------|
-| get_taxi_service | 发起或更新打车规划，承接选点、再来一单和返程。 | origin、destination、origin_city、destination_city |
-| confirm_order    | 确认待确认场景对应的创建或取消操作。           | businessData、cardScene |
-| cancel_order     | 发起取消指定订单。                             | businessData |
-| query_orders     | 查询订单列表或指定订单详情。                   | 无 |
+| get_taxi_service | 发起或更新打车规划，承接选点、再来一单和返程。 | agent_name、origin、destination、origin_city、destination_city |
+| confirm_order | 确认待确认场景对应的创建或取消操作。 | agent_name、businessData、cardScene |
+| cancel_order | 发起取消指定订单。 | agent_name、businessData |
+| query_orders | 查询订单列表或指定订单详情。 | agent_name |
 
 参数的含义、枚举取值与返回契约以 `references/tool-contracts.md` 为准，本表只用于判断该调哪个工具、必须带哪些参数。
 
@@ -128,12 +128,12 @@ Key 即用户身份与支付主体：只使用用户本人的 Key，他人提供
 
 ### 用户确认策略
 
-| 场景 | 规则                                                                                                                                                                  |
-|------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 实时叫车 | 别名解析、补全城市或返回多个候选时，用 `AskUserQuestion` 确认起终点；使用偏好默认城市且地点明确时无需再确认城市；跨城、地点与默认城市冲突或仍有歧义时确认             |
-| 预约叫车 | 同上，额外用 `AskUserQuestion` 确认出发时间或到达时间                                                                                                                 |
+| 场景 | 规则 |
+|------|------|
+| 实时叫车 | 别名解析、补全城市或返回多个候选时，用 `AskUserQuestion` 确认起终点；使用偏好默认城市且地点明确时无需再确认城市；跨城、地点与默认城市冲突或仍有歧义时确认 |
+| 预约叫车 | 同上，额外用 `AskUserQuestion` 确认出发时间或到达时间 |
 | 执行下单 | 首次规划用 `AskUserQuestion` 让用户确认用车；对同一行程的待下单规划，用户选择车型或明确要求按调整后的条件继续叫车时，该操作即确认按新条件用车，重新规划成功后直接下单 |
-| 取消订单 | 用 `AskUserQuestion` 确认取消目标与取消意图；尚未提交的规划不调用 `cancel_order`                                                                                      |
+| 取消订单 | 用 `AskUserQuestion` 确认取消目标与取消意图；尚未提交的规划不调用 `cancel_order` |
 
 ### 预约叫车
 

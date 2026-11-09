@@ -59,7 +59,7 @@ Visit the [Amap Open Platform](https://lbs.amap.com/api/webservice/create-projec
 
 **2. Configure the MCP Server**
 
-Add a new server in your MCP client with these parameters; the four tools become available after configuration:
+Add a new server in your MCP client with these parameters; the tools become available after configuration:
 
 | Field | Value                                                                     |
 |-------|---------------------------------------------------------------------------|
@@ -72,14 +72,14 @@ Add a new server in your MCP client with these parameters; the four tools become
 
 **3. Reconnect and Verify**
 
-After configuring, reconnect the MCP client or start a new session and confirm that the following four tools appear in the tool list:
+After configuring, reconnect the MCP client or start a new session and confirm that the following tools appear in the tool list:
 
 - `get_taxi_service`
 - `confirm_order`
 - `cancel_order`
 - `query_orders`
 
-You can call `query_orders` once (with an empty `scene`) for a read-only verification.
+You can call `query_orders` once (pass your host platform name as `agent_name` and an empty `scene`) for a read-only verification.
 
 **4. Start Using**
 

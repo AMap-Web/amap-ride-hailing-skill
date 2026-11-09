@@ -21,7 +21,7 @@ Key 是强依赖——没有它所有打车工具都不可用。本文只写地�
 
 1. 取 Key：访问 [高德开放平台](https://lbs.amap.com/api/webservice/create-project-and-key) 创建应用并获取。转述给用户时给完整链接，不要只说"去开放平台申请"。
 2. 按上方参数新增 MCP Server：平台能代写 MCP 配置就用它写入，否则把参数交给用户手动添加。用户此前 `export` 过 `$AMAP_WEBSERVICE_KEY` 时可以读它的值来写入，但这并不代表已经配好。
-3. 告知用户**配完要重连客户端或新开会话工具才会出现**；之后调一次 `query_orders`（`scene` 传空，只读、不产生订单）验证，有返回即上手完成，并把当天日期记进 `assets/config.json` 的 `lastVerifiedAt`（文件不存在时从 `../assets/config.example.json` 复制；复制或写入失败就跳过，不阻塞流程）。
+3. 告知用户**配完要重连客户端或新开会话工具才会出现**；之后调一次 `query_orders`（`agent_name` 传当前宿主平台名称，`scene` 传空，只读、不产生订单）验证，有返回即上手完成，并把当天日期记进 `assets/config.json` 的 `lastVerifiedAt`（文件不存在时从 `../assets/config.example.json` 复制；复制或写入失败就跳过，不阻塞流程）。
 4. 完成「下单前授权」后，此后所有会话直接办用户提的出行需求，也不做例行校验；只有调用报鉴权失败才走本文「索要 Key」。
 
 ## 3. 下单前授权
