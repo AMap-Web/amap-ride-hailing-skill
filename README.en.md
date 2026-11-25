@@ -4,7 +4,7 @@
 
 # English README
 
-Amap Ride-Hailing Skill for handling Amap ride-hailing requests, including instant ride, scheduled ride, order query, and order cancellation.
+Amap Ride-Hailing Skill for handling Amap ride-hailing requests, including instant ride, scheduled ride, order query, and order cancellation. It also supports rich **personalized preferences**: vehicle type, brand/model, price, energy type, body type, in-car environment, driver requirements, and route requirements can all be expressed in natural language when requesting a ride (see [Personalized Preferences](#6-personalized-preferences)).
 
 > **Service Area**: Cities in Mainland China covered by Amap Ride.
 
@@ -85,6 +85,7 @@ You can call `query_orders` once (pass your host platform name as `agent_name` a
 
 ```
 Get me a cab to Beijing West Station
+Get me a cab to Beijing West Station, electric car, avoid highways
 Tomorrow morning at 8am from home to the office
 Check my order
 ```
@@ -99,7 +100,8 @@ Check my order
 | Cancel Order | Cancel an active order after user confirmation |
 | Invoices | Guide users to issue invoices in the Amap app |
 | Customer Service | In-app online support (preferred) and phone hotline |
-| Preferences | Maintain address aliases (home/office), a default city, and default vehicle type preferences |
+| Preferences | Maintain long-term preferences: address aliases (home/office), a default city, and a default vehicle type |
+| Personalization | Per-trip preferences: vehicle type, brand/model, price, energy type, body type, in-car environment, driver requirements, and route requirements |
 
 This skill covers instant rides, scheduled rides, order query, and order cancellation.
 
@@ -158,7 +160,7 @@ Agent: Order cancelled.
 
 ### 5. Set Preferences
 
-You can tell the Skill your frequent address aliases, a default city, and default vehicle type preferences, which will be used in future ride requests.
+You can tell the Skill your frequent address aliases, a default city, and a default vehicle type. These are saved as **long-term preferences** and used directly in future ride requests. For per-trip personalization (brand, energy type, route, etc.), see the next section, [Personalized Preferences](#6-personalized-preferences).
 
 ```
 User: My home is Wangjing SOHO, Chaoyang, Beijing
@@ -182,6 +184,44 @@ Agent: Default vehicle type set to Economy.
 >
 > The Skill remembers clear long-term preferences (such as home/office addresses, default city, and vehicle type) automatically; one-off trip addresses are not saved.
 
+### 6. Personalized Preferences
+
+**You can state your preferences directly in every ride request — no setup required.** The Skill passes them to the Amap Ride service with the planning request: they filter vehicle types and prices, shape route planning, and best-effort match vehicles and drivers; some ride requirements are also forwarded to the driver.
+
+Supported preference categories:
+
+| Category | Example phrases | Details |
+|----------|-----------------|---------|
+| Vehicle type | "Business car", "No taxis", "Fixed price" | Economy, Comfort, Business, Luxury, Premier, Discount, Taxi, Carpool, etc.; say "no …" to exclude a type; "fixed price" maps to Discount |
+| Brand/model | "Prefer a BMW 5 Series", "No Tesla" | Brand or brand + model; multiple values and exclusions supported; best-effort matching, subject to the brands actually supported by the platform |
+| Price range | "Under ¥50", "¥30 to ¥60" | Filters plans by estimated price |
+| Price preference | "Lowest price", "Not the average price" | Supports lowest / cheap / average / highest price and their exclusions |
+| Energy type | "Electric car", "No gas cars" | Electric or gas, exclusions supported; best-effort matching |
+| Body type | "An SUV", "An MPV" | Supports SUV and MPV; best-effort matching |
+| In-car environment | "Fresh air" | Matches vehicles with fresh air |
+| Driver requirements | "Smooth driving", "Good service", "Keep quiet", "Open windows for ventilation", "No phone calls" | Smooth driving and good service are used for vehicle/driver matching; keep-quiet, ventilation, and no-phone-calls are forwarded to the driver |
+| Route requirements | "Avoid highways", "Less congestion", "Fastest", "Cheapest" | Affects route planning |
+
+Multiple preferences can be combined in one sentence:
+
+```
+User: Get me a cab from Wangjing SOHO to Beijing West Station, electric car, avoid highways, and keep the car quiet
+
+Agent: Planned with your preferences: Wangjing SOHO, Beijing → Beijing West Station, Beijing. Electric cars preferred, route avoids highways, and "keep quiet" will be forwarded to the driver. Available vehicles:
+1. Economy ~¥45
+2. Discount ~¥38
+
+Please confirm a vehicle type.
+
+User: Discount
+
+Agent: Discount ride requested. Order ID: GD202611030003.
+```
+
+> - Personalized preferences apply to the **current trip only** and are not saved as long-term preferences automatically; see "Set Preferences" above for saving address aliases, a default city, and a default vehicle type.
+> - Brand, energy type, and body type are best-effort matching conditions. Actual availability depends on the plans returned at request time; if no plan matches your preferences, the Skill explains why and asks you to adjust.
+> - For exact values and parameter contracts of each preference, see [references/tool-contracts.md](references/tool-contracts.md).
+
 ## FAQ
 
 **Q: Why don't I see the Amap Ride tools in the tool list?**
@@ -195,6 +235,10 @@ A: Ask the user to open the Amap app, complete the in-car recording authorizatio
 **Q: Can I just say the place name without the city?**
 
 A: It's best to provide "city + specific place", e.g. "北京市望京SOHO". If only the place name is given, the Skill will try to complete the city; if it can't be determined, it will ask for confirmation.
+
+**Q: Are personalized preferences remembered long-term?**
+
+A: No. Preferences such as vehicle type, brand, energy type, and route apply to the current trip only; only address aliases, the default city, and the default vehicle type are saved as long-term preferences (see "Set Preferences").
 
 ## Reference
 
